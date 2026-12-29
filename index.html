@@ -32,7 +32,6 @@
         }
     </script>
     <style>
-        /* 부드러운 스크롤 및 애니메이션 */
         html { scroll-behavior: smooth; }
         .fade-in { animation: fadeIn 0.35s ease-out forwards; }
         .scale-in { animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
@@ -44,12 +43,10 @@
             from { opacity: 0; transform: scale(0.95); }
             to { opacity: 1; transform: scale(1); }
         }
-        /* 커스텀 스크롤바 */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        /* 체크마크 애니메이션 */
         .check-circle {
             animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
@@ -65,7 +62,6 @@
     <!-- 상단 네비게이션 바 -->
     <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <!-- 로고 & 학교 이름 -->
             <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
                 <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shrink-0">
                     <i data-lucide="palette" class="w-5 h-5"></i>
@@ -76,7 +72,6 @@
                 </div>
             </div>
 
-            <!-- 우측 버튼 그룹 -->
             <div class="flex items-center gap-2 shrink-0">
                 <button type="button" id="fbStatusBadge" onclick="showFbStatusDetail()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors" title="Firebase 연결 상태 확인">
                     <span id="fbStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
@@ -111,15 +106,10 @@
         </div>
     </section>
 
-    <!-- 카테고리 탭 & 검색 바 (스크롤 시 상단 고정) -->
+    <!-- 카테고리 탭 & 검색 바 -->
     <div class="sticky top-16 z-30 bg-slate-50/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
         <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <!-- 카테고리 탭 -->
-            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-                <!-- JS에서 동적 생성 -->
-            </div>
-
-            <!-- 검색 & 작품 수 -->
+            <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0"></div>
             <div class="flex items-center gap-3">
                 <div class="relative flex-1 md:w-64">
                     <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
@@ -145,15 +135,11 @@
                 </div>
                 <span class="text-xs text-slate-400 font-medium">좋아요 기준 자동 정렬</span>
             </div>
-            <div id="popularRankingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                <!-- JS에서 동적 생성 -->
-            </div>
+            <div id="popularRankingList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
         </section>
 
         <!-- 작품 카드 그리드 -->
-        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- JS에서 동적 렌더링 -->
-        </div>
+        <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
         <!-- 빈 상태 안내 -->
         <div id="emptyState" class="hidden text-center py-20 bg-white rounded-3xl border border-dashed border-slate-300">
@@ -174,7 +160,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
             <div class="text-center sm:text-left">
                 <p id="footerSchoolName" class="font-bold text-slate-700">희경샘 톡톡게임방</p>
-                <p class="text-xs mt-1">오프라인 환경에서 브라우저에 안전하게 저장됩니다 (localStorage 기반)</p>
+                <p class="text-xs mt-1">Firebase Firestore와 실시간으로 동기화됩니다.</p>
             </div>
             <div class="flex items-center gap-3">
                 <button onclick="exportData()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-600 transition-colors">
@@ -191,7 +177,6 @@
     <!-- ==================== 모달 1: 작품 등록 모달 ==================== -->
     <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col scale-in">
-            <!-- 헤더 -->
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center">
@@ -204,9 +189,7 @@
                 </button>
             </div>
 
-            <!-- 폼 -->
             <form id="uploadForm" onsubmit="handleUploadSubmit(event)" class="p-6 overflow-y-auto space-y-5">
-                <!-- 등록 방식 선택 (주소 링크 / 파일 업로드) -->
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-2">게임 등록 방식 <span class="text-rose-500">*</span></label>
                     <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
@@ -219,14 +202,12 @@
                     </div>
                 </div>
 
-                <!-- 주소 입력 영역 -->
                 <div id="urlInputSection">
                     <label for="artUrl" class="block text-sm font-semibold text-slate-700 mb-1.5">게임 실행 주소 (URL) <span class="text-rose-500">*</span></label>
                     <input type="url" id="artUrl" placeholder="https://example.com/my-game 또는 ./games/game1.html" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
                     <p class="text-xs text-slate-400 mt-1.5">GitHub Pages, 엔트리, 스크래치, 웹 게임 주소나 상대 경로를 입력하세요.</p>
                 </div>
 
-                <!-- 게임 파일 업로드 영역 -->
                 <div id="fileInputSection" class="hidden">
                     <label class="block text-sm font-semibold text-slate-700 mb-1.5">파일 선택 (.html, .jpg, .png, .zip 등) <span class="text-rose-500">*</span></label>
                     <div onclick="document.getElementById('gameFileInput').click()" class="relative border-2 border-dashed border-slate-300 hover:border-brand-500 rounded-2xl p-5 text-center cursor-pointer transition-all bg-slate-50 hover:bg-brand-50/30">
@@ -250,7 +231,6 @@
                     </div>
                 </div>
 
-                <!-- 선택 사항: 대표 이미지 -->
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1.5">대표 이미지 (선택 사항)</label>
                     <div id="dropZone" onclick="document.getElementById('imageInput').click()" class="relative border border-dashed border-slate-300 hover:border-brand-500 rounded-xl p-3 text-center cursor-pointer transition-all bg-slate-50 hover:bg-brand-50/30">
@@ -268,24 +248,16 @@
                     </div>
                 </div>
 
-                <!-- 작품 제목 -->
                 <div>
-                    <label for="artTitle" class="block text-sm font-semibold text-slate-700 mb-1.5">게임 제목 <span class="text-rose-500">*</span></label>
+                    <label for="artTitle" class="block text-sm font-semibold text-slate-700 mb-1.5">작품 / 게임 제목 <span class="text-rose-500">*</span></label>
                     <input type="text" id="artTitle" required placeholder="예: 우주 피하기 게임" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
                 </div>
 
-                <!-- 작성자 & 학년반 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label for="artAuthor" class="block text-sm font-semibold text-slate-700 mb-1.5">제작자 이름 <span class="text-rose-500">*</span></label>
-                        <input type="text" id="artAuthor" required placeholder="예: 김민수" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
-                <!-- 작성자 -->
                 <div>
                     <label for="artAuthor" class="block text-sm font-semibold text-slate-700 mb-1.5">제작자 이름 <span class="text-rose-500">*</span></label>
                     <input type="text" id="artAuthor" required placeholder="예: 희경샘 (또는 학생 이름)" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all">
                 </div>
 
-                <!-- 카테고리 & 개발 도구 -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label for="artCategory" class="block text-sm font-semibold text-slate-700 mb-1.5">장르 / 구분 <span class="text-rose-500">*</span></label>
@@ -304,17 +276,15 @@
                     </div>
                 </div>
 
-                <!-- 작품 설명 -->
                 <div>
-                    <label for="artDescription" class="block text-sm font-semibold text-slate-700 mb-1.5">게임 소개 / 조작법</label>
-                    <textarea id="artDescription" rows="3" placeholder="게임 방법, 조작키, 기획 의도를 자유롭게 적어주세요." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all resize-none"></textarea>
+                    <label for="artDescription" class="block text-sm font-semibold text-slate-700 mb-1.5">작품 소개 / 조작법</label>
+                    <textarea id="artDescription" rows="3" placeholder="게임 방법, 조작키, 작품 설명을 자유롭게 적어주세요." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all resize-none"></textarea>
                 </div>
 
-                <!-- 제출 버튼 -->
                 <div class="pt-2 flex items-center justify-end gap-2">
                     <button type="button" onclick="closeUploadModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors">취소</button>
                     <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 active:scale-95 shadow-md transition-all">
-                        게임 등록하기
+                        등록하기
                     </button>
                 </div>
             </form>
@@ -324,39 +294,29 @@
     <!-- ==================== 모달 2: 작품 등록 완료 화면 ==================== -->
     <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-6 sm:p-8 text-center scale-in">
-            <!-- 완료 아이콘 -->
             <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 check-circle shadow-inner">
                 <i data-lucide="check-circle-2" class="w-11 h-11"></i>
             </div>
-
             <h3 class="text-2xl font-black text-slate-900 mb-2">작품 등록 완료!</h3>
-            <p class="text-sm text-slate-500 mb-6">
-                소중한 작품이 전시관에 성공적으로 전시되었습니다.
-            </p>
+            <p class="text-sm text-slate-500 mb-6">소중한 작품이 전시관에 성공적으로 전시되었습니다.</p>
 
-            <!-- 등록된 작품 요약 카드 -->
             <div class="bg-slate-50 rounded-2xl p-4 mb-6 border border-slate-200 flex items-center gap-4 text-left">
                 <img id="successArtThumb" src="" alt="등록된 작품" class="w-20 h-20 rounded-xl object-cover shadow-sm shrink-0 bg-slate-200">
                 <div class="min-w-0 flex-1">
-                    <span id="successArtCategory" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-100 text-brand-700 mb-1">회화</span>
+                    <span id="successArtCategory" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-100 text-brand-700 mb-1">분야</span>
                     <h4 id="successArtTitle" class="font-bold text-slate-900 text-base truncate">작품 제목</h4>
                     <p id="successArtAuthor" class="text-xs text-slate-500 mt-0.5 truncate">작성자 정보</p>
                 </div>
             </div>
 
-            <!-- 액션 버튼 -->
             <div class="flex flex-col sm:flex-row gap-2.5">
-                <button onclick="closeSuccessAndAddAnother()" class="flex-1 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
-                    추가 등록하기
-                </button>
-                <button onclick="closeSuccessAndViewGallery()" class="flex-1 px-4 py-3 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md transition-all">
-                    전시관에서 보기
-                </button>
+                <button onclick="closeSuccessAndAddAnother()" class="flex-1 px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">추가 등록하기</button>
+                <button onclick="closeSuccessAndViewGallery()" class="flex-1 px-4 py-3 rounded-xl text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-md transition-all">전시관에서 보기</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== 모달 3: 학교 이름 및 내용 수정 모달 ==================== -->
+    <!-- ==================== 모달 3: 전시관 설정 모달 ==================== -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
         <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden scale-in">
             <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
@@ -421,14 +381,12 @@
         </div>
     </div>
 
-    <!-- ==================== 모달 4: 작품 상세 보기 라이트박스 ==================== -->
+    <!-- ==================== 모달 4: 작품 상세 보기 ==================== -->
     <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm">
         <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col md:flex-row scale-in">
-            <!-- 이미지 영역 -->
             <div class="md:w-3/5 bg-slate-900 flex items-center justify-center p-4 min-h-[260px] max-h-[50vh] md:max-h-full">
                 <img id="detailImg" src="" alt="작품 상세" class="max-w-full max-h-[75vh] object-contain rounded-lg">
             </div>
-            <!-- 정보 영역 -->
             <div class="md:w-2/5 p-6 flex flex-col overflow-y-auto">
                 <div class="flex items-start justify-between gap-2 mb-4">
                     <span id="detailCategory" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-100 text-brand-700">분야</span>
@@ -441,7 +399,6 @@
                 <div class="flex items-center gap-2 text-sm text-slate-600 mb-4 pb-4 border-b border-slate-100">
                     <i data-lucide="user" class="w-4 h-4 text-slate-400"></i>
                     <span id="detailAuthor" class="font-semibold">작성자</span>
-                    <span id="detailGrade" class="text-slate-400"></span>
                 </div>
 
                 <div class="space-y-3 flex-1 text-sm text-slate-600">
@@ -459,7 +416,6 @@
                     </div>
                 </div>
 
-                <!-- 게임 실행 / 다운로드 버튼 -->
                 <div class="pt-5">
                     <button id="detailPlayBtn" onclick="launchCurrentGame()" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md active:scale-95 transition-all">
                         <i data-lucide="play" class="w-4 h-4 fill-current"></i>
@@ -467,7 +423,6 @@
                     </button>
                 </div>
 
-                <!-- 게임별 순위(리더보드) -->
                 <div class="pt-5 mt-5 border-t border-slate-100">
                     <div class="flex items-center justify-between mb-2.5">
                         <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
@@ -476,7 +431,6 @@
                         </h4>
                         <span class="text-[11px] text-slate-400">날짜 · 학반 · 이름</span>
                     </div>
-                    <!-- 순위 등록 폼 -->
                     <form onsubmit="addGameRank(event)" class="grid grid-cols-2 gap-2 mb-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <input type="date" id="rankDate" required class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
                         <input type="text" id="rankClass" required placeholder="학반 (예: 5-2)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
@@ -486,10 +440,7 @@
                             순위 등록하기
                         </button>
                     </form>
-                    <!-- 순위 목록 -->
-                    <div id="detailRankList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                        <!-- JS에서 동적 생성 -->
-                    </div>
+                    <div id="detailRankList" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
                 </div>
 
                 <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
@@ -517,7 +468,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // Firebase 설정
         const MANUAL_FIREBASE_CONFIG = {
             apiKey: "AIzaSyCQuFyWRiBNVAHG9JlHBwAPLLvq5r8oJ8M",
             authDomain: "toktokgameroom.firebaseapp.com",
@@ -562,10 +512,9 @@
                     }
                 };
 
-                // 실시간 설정 동기화
                 onSnapshot(settingsDocRef, (snapshot) => {
                     if (window.updateFbStatus) window.updateFbStatus('connected', 'Firebase(Firestore)와 실시간 연결되었습니다.');
-                    if (snapshot.exists()) {
+                    if (snapshot.exists() && window.onRemoteSettingsUpdate) {
                         window.onRemoteSettingsUpdate(snapshot.data());
                     }
                 }, (err) => {
@@ -573,13 +522,12 @@
                     if (window.updateFbStatus) window.updateFbStatus('error', `연결 오류: ${err.code || err.message}`);
                 });
 
-                // 실시간 작품 동기화
                 onSnapshot(artworksColRef, (snapshot) => {
                     if (window.updateFbStatus) window.updateFbStatus('connected', 'Firebase(Firestore)와 실시간 연결되었습니다.');
                     const remoteList = [];
                     snapshot.forEach((d) => remoteList.push(d.data()));
                     remoteList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                    window.onRemoteArtworksUpdate(remoteList);
+                    if (window.onRemoteArtworksUpdate) window.onRemoteArtworksUpdate(remoteList);
                 }, (err) => {
                     console.warn('Firestore artworks snapshot error:', err);
                     if (window.updateFbStatus) window.updateFbStatus('error', `연결 오류: ${err.code || err.message}`);
@@ -644,6 +592,26 @@
             const dot = document.getElementById('fbStatusDot');
             const text = document.getElementById('fbStatusText');
             if (!badge || !dot || !text) return;
+
+            if (status === 'connected') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors';
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                text.textContent = '클라우드 연결됨';
+            } else if (status === 'error') {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors';
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                text.textContent = '연결 오류';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-500 hover:bg-slate-200 transition-colors';
+                dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+                text.textContent = '연결 확인 중...';
+            }
+        };
+
+        function showFbStatusDetail() {
+            showToast(fbStatusMessage || '연결 상태 정보를 불러오는 중입니다.');
+        }
+
         // 카테고리별 기본 SVG 썸네일 생성 (동적 애니메이션 포함)
         function getDefaultThumbnail(category, title) {
             const colors = {
@@ -915,7 +883,7 @@
             const file = event.target.files?.[0];
             if (!file) return;
             if (file.size > 3 * 1024 * 1024) {
-                showToast('파일이 3MB를 초과합니다. 로컬 저장소 용량 제한으로 저장되지 않을 수 있습니다.');
+                showToast('파일이 3MB를 초과합니다. 용량 제한으로 저장되지 않을 수 있습니다.');
             }
             const reader = new FileReader();
             reader.onload = (e) => {
@@ -927,7 +895,6 @@
                 document.getElementById('gameFileName').textContent = file.name;
 
                 if (isImage) {
-                    // 이미지 작품은 용량 절약을 위해 리사이즈 후 대표 이미지로도 자동 연결
                     const img = new Image();
                     img.onload = () => {
                         const canvas = document.createElement('canvas');
@@ -1008,7 +975,7 @@
                 return;
             }
             if (currentUploadMode === 'file' && !currentGameFileData) {
-                showToast('업로드할 게임 파일을 선택해 주세요.');
+                showToast('업로드할 파일을 선택해 주세요.');
                 return;
             }
 
@@ -1039,7 +1006,6 @@
                 window.fbSync.saveArtwork(newArt).catch(() => {});
             }
 
-            // 폼 초기화
             document.getElementById('uploadForm').reset();
             clearImagePreview();
             clearGameFile();
@@ -1047,7 +1013,6 @@
             closeUploadModal();
             renderAll();
 
-            // 등록 완료 모달 표시
             document.getElementById('successArtThumb').src = newArt.image;
             document.getElementById('successArtCategory').textContent = newArt.category;
             document.getElementById('successArtTitle').textContent = newArt.title;
@@ -1073,7 +1038,7 @@
 
         // 설정 모달
         function updateStorageMeter() {
-            const limitBytes = 1024 * 1024 * 1024; // Firebase Firestore 무료 한도 1GB
+            const limitBytes = 1024 * 1024 * 1024;
             let usedBytes = 0;
             try {
                 const jsonStr = JSON.stringify(artworks || []);
@@ -1106,6 +1071,66 @@
             document.getElementById('settingHeroDesc').value = settings.heroDesc || '';
             updateStorageMeter();
             const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSettings(event) {
+            event.preventDefault();
+            settings = {
+                schoolName: document.getElementById('settingSchoolName').value.trim(),
+                subTitle: document.getElementById('settingSubTitle').value.trim(),
+                badge: document.getElementById('settingBadge').value.trim(),
+                heroTitle: document.getElementById('settingHeroTitle').value.trim(),
+                heroDesc: document.getElementById('settingHeroDesc').value.trim()
+            };
+            saveSettingsToStorage();
+            applySettings();
+            closeSettingsModal();
+            showToast('전시관 정보가 저장되었습니다.');
+        }
+
+        function resetAllData() {
+            settings = { ...DEFAULT_SETTINGS };
+            artworks = [...DEFAULT_ARTWORKS];
+            saveSettingsToStorage();
+            saveArtworksToStorage();
+            closeSettingsModal();
+            renderAll();
+            showToast('초기 데이터로 복원되었습니다.');
+        }
+
+        // 상세 모달
+        function openDetailModal(id) {
+            const art = artworks.find(a => a.id === id);
+            if (!art) return;
+            activeDetailId = id;
+
+            document.getElementById('detailImg').src = art.image || getDefaultThumbnail(art.category, art.title);
+            document.getElementById('detailCategory').textContent = art.category || '기타';
+            document.getElementById('detailTitle').textContent = art.title || '';
+            document.getElementById('detailAuthor').textContent = art.author || '';
+            document.getElementById('detailMedium').textContent = art.medium || '-';
+            document.getElementById('detailDate').textContent = art.date || '-';
+            document.getElementById('detailDesc').textContent = art.description || '설명이 없습니다.';
+            document.getElementById('detailLikeCount').textContent = art.likes || 0;
+
+            const isImgFile = art.sourceType === 'file' && /\.(jpe?g|png|webp|gif)$/i.test(art.fileName || '');
+            document.getElementById('detailPlayBtnText').textContent = isImgFile ? '원본 크게 보기' : (art.sourceType === 'file' && !/\.(html|htm)$/i.test(art.fileName || '') ? '파일 다운로드' : '게임 실행하기');
+
+            const rankDate = document.getElementById('rankDate');
+            if (rankDate && !rankDate.value) rankDate.value = new Date().toISOString().split('T')[0];
+
+            renderRankList(art);
+
+            const modal = document.getElementById('detailModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             if (window.lucide) lucide.createIcons();
@@ -1250,6 +1275,18 @@
             showToast('작품이 삭제되었습니다.');
         }
 
+        function exportData() {
+            const payload = { settings, artworks, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `toktok-gallery-backup-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('백업 파일이 다운로드되었습니다.');
+        }
+
         function importData(event) {
             const file = event.target.files?.[0];
             if (!file) return;
@@ -1287,7 +1324,6 @@
             })[m]);
         }
 
-        // 초기화
         window.onload = function() {
             loadSettings();
             loadArtworks();
