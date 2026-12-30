@@ -636,14 +636,10 @@
         let fbStatusDetailText = 'Firebase 연결 상태를 확인하는 중입니다.';
 
         function isAdminUnlocked() {
-            try { return sessionStorage.getItem(ADMIN_AUTH_SESSION_KEY) === '1'; } catch (e) { return false; }
+            return false;
         }
 
         function requireAdmin(callback) {
-            if (isAdminUnlocked()) {
-                callback();
-                return;
-            }
             pendingAdminAction = callback;
             const modal = document.getElementById('adminAuthModal');
             const input = document.getElementById('adminPasswordInput');
