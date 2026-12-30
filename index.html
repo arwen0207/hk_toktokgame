@@ -155,7 +155,7 @@
             <div class="flex items-center justify-between mb-3.5">
                 <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
                     <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
-                    인기 게임 TOP 5
+                    인기 게시물 TOP 5
                 </h3>
                 <span class="text-[11px] font-semibold text-slate-400">좋아요 기준</span>
             </div>
@@ -251,8 +251,23 @@
                 </div>
 
                 <div>
-                    <label for="artDescription" class="block text-sm font-semibold text-slate-700 mb-1.5">게임 소개 / 조작법</label>
-                    <textarea id="artDescription" rows="2" placeholder="방향키로 이동하며 별을 모으는 게임입니다." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                    <label for="artDescription" class="block text-xs font-bold text-slate-700 mb-1">작품 소개 / 설명</label>
+                    <textarea id="artDescription" rows="2" placeholder="작품의 특징이나 조작법, 제작 의도를 적어주세요." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none"></textarea>
+                </div>
+
+                <!-- 등록 화면용 데이터베이스 추정 용량 표시 -->
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200">
+                    <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 mb-1.5">
+                        <span class="flex items-center gap-1.5">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-brand-600"></i>
+                            데이터베이스 용량 (무료 1GB 기준)
+                        </span>
+                        <span id="uploadStorageUsageText" class="text-brand-600">계산 중...</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div id="uploadStorageUsageBar" class="h-full bg-brand-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <p id="uploadStorageRemainText" class="text-[11px] text-slate-500 mt-1">남은 공간: 약 1024MB (추정치)</p>
                 </div>
 
                 <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
@@ -381,7 +396,7 @@
                         <span id="detailDate">-</span>
                     </div>
                     <div class="pt-3">
-                        <p class="font-semibold text-slate-800 mb-1.5">게임 소개 / 조작법</p>
+                        <p class="font-semibold text-slate-800 mb-1.5">작품 소개 / 설명</p>
                         <p id="detailDesc" class="text-slate-600 leading-relaxed whitespace-pre-line">설명이 없습니다.</p>
                     </div>
                 </div>
@@ -983,6 +998,7 @@
 
         function openUploadModal() {
             renderCategoryTabs();
+            updateStorageMeter();
             const modal = document.getElementById('uploadModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1151,6 +1167,10 @@
             const usedMB = (usedBytes / (1024 * 1024)).toFixed(2);
             const remainMB = Math.max(0, (limitBytes - usedBytes) / (1024 * 1024)).toFixed(2);
             const percent = Math.min(100, (usedBytes / limitBytes) * 100);
+            const widthStr = `${Math.max(percent, usedBytes > 0 ? 0.5 : 0)}%`;
+            const barClass = `h-full rounded-full transition-all duration-500 ${
+                percent > 85 ? 'bg-rose-500' : percent > 60 ? 'bg-amber-500' : 'bg-brand-600'
+            }`;
 
             const textEl = document.getElementById('storageUsageText');
             const barEl = document.getElementById('storageUsageBar');
@@ -1158,12 +1178,21 @@
 
             if (textEl) textEl.textContent = `${usedMB}MB / 1024MB (${percent.toFixed(2)}%)`;
             if (barEl) {
-                barEl.style.width = `${Math.max(percent, usedBytes > 0 ? 0.5 : 0)}%`;
-                barEl.className = `h-full rounded-full transition-all duration-500 ${
-                    percent > 85 ? 'bg-rose-500' : percent > 60 ? 'bg-amber-500' : 'bg-brand-600'
-                }`;
+                barEl.style.width = widthStr;
+                barEl.className = barClass;
             }
             if (remainEl) remainEl.textContent = `남은 공간: 약 ${remainMB}MB · 현재 작품 ${artworks.length}개 기준 (추정치)`;
+
+            const upTextEl = document.getElementById('uploadStorageUsageText');
+            const upBarEl = document.getElementById('uploadStorageUsageBar');
+            const upRemainEl = document.getElementById('uploadStorageRemainText');
+
+            if (upTextEl) upTextEl.textContent = `${usedMB}MB / 1024MB (${percent.toFixed(2)}%)`;
+            if (upBarEl) {
+                upBarEl.style.width = widthStr;
+                upBarEl.className = barClass;
+            }
+            if (upRemainEl) upRemainEl.textContent = `남은 공간: 약 ${remainMB}MB · 현재 작품 ${artworks.length}개 기준 (추정치)`;
         }
 
         function openSettingsModal() {
