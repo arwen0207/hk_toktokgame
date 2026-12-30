@@ -119,17 +119,28 @@
         <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-purple-400/25 blur-3xl"></div>
         <div class="pointer-events-none absolute -bottom-20 -left-20 w-64 h-64 rounded-full bg-sky-400/20 blur-3xl"></div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 text-center relative z-10">
-            <div id="heroBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-semibold text-indigo-50 mb-3.5 shadow-sm">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
-                <span id="heroBadgeText">희경샘이 만들어 공유하는 게임방</span>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div class="flex-1 text-center md:text-left">
+                <div id="heroBadge" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 text-xs font-semibold text-indigo-50 mb-3.5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+                    <span id="heroBadgeText">희경샘이 만들어 공유하는 게임방</span>
+                </div>
+                <h2 id="heroTitle" class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight mb-3 drop-shadow-sm whitespace-pre-line">
+                    상상력이 플레이가 되는 희경샘 톡톡게임방
+                </h2>
+                <p id="heroDesc" class="text-sm sm:text-base text-indigo-100 max-w-2xl mx-auto md:mx-0 leading-relaxed font-medium">
+                    희경샘이 직접 만들어 아이들에게 공유하는 게임방입니다. 재미있는 웹 게임 주소(URL)나 HTML 파일을 올려 언제든지 즐겁게 플레이해 보세요!
+                </p>
             </div>
-            <h2 id="heroTitle" class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight mb-3 drop-shadow-sm">
-                상상력이 플레이가 되는 희경샘 톡톡게임방
-            </h2>
-            <p id="heroDesc" class="text-sm sm:text-base text-indigo-100 max-w-2xl mx-auto leading-relaxed font-medium">
-                희경샘이 직접 만들어 아이들에게 공유하는 게임방입니다. 재미있는 웹 게임 주소(URL)나 HTML 파일을 올려 언제든지 즐겁게 플레이해 보세요!
-            </p>
+
+            <!-- 페이지 접속 QR 코드 (우측 배치, 클릭 시 큰 팝업창으로 확대) -->
+            <button type="button" onclick="openQrModal()" class="group shrink-0 flex flex-col items-center gap-2 p-3 sm:p-4 rounded-3xl bg-white shadow-xl border-4 border-white/40 hover:scale-105 transition-transform cursor-pointer" title="클릭하여 QR 코드 크게 보기">
+                <img id="bannerQrImg" src="" alt="페이지 접속 QR 코드" class="w-32 h-32 sm:w-40 sm:h-40 rounded-xl bg-slate-100 object-contain">
+                <span class="text-xs font-extrabold text-brand-700 group-hover:text-brand-900 flex items-center gap-1">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                    클릭해서 크게 보기
+                </span>
+            </button>
         </div>
     </section>
 
@@ -331,7 +342,8 @@
                 </div>
                 <div>
                     <label for="settingHeroTitle" class="block text-sm font-semibold text-slate-700 mb-1.5">메인 배너 제목</label>
-                    <input type="text" id="settingHeroTitle" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <textarea id="settingHeroTitle" rows="2" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 resize-none" placeholder="줄바꿈하려면 Enter를 누르세요"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">Enter 키로 원하는 위치에서 줄바꿈할 수 있습니다.</p>
                 </div>
                 <div>
                     <label for="settingHeroDesc" class="block text-sm font-semibold text-slate-700 mb-1.5">메인 배너 소개글</label>
@@ -492,6 +504,27 @@
                 </div>
             </div>
             <div id="viewerBody" class="flex-1 bg-slate-900 overflow-hidden flex items-center justify-center"></div>
+        </div>
+    </div>
+
+    <!-- 모달 7: QR 코드 크게 보기 팝업 -->
+    <div id="qrModal" onclick="if(event.target === this) closeQrModal()" class="fixed inset-0 z-[68] hidden items-center justify-center bg-slate-900/80 backdrop-blur-sm p-3 sm:p-6">
+        <div class="bg-white w-[92vw] max-w-2xl h-[85vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col scale-in">
+            <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-brand-100 text-brand-700 shrink-0">QR 코드</span>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">희경샘 톡톡게임방 접속하기</h3>
+                </div>
+                <button type="button" onclick="closeQrModal()" class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 transition-colors" title="닫기">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="flex-1 flex flex-col items-center justify-center gap-5 p-6 bg-white overflow-auto">
+                <div class="p-4 rounded-3xl bg-white border-2 border-slate-200 shadow-lg">
+                    <img id="modalQrImg" src="" alt="크게 보기 QR 코드" class="w-72 h-72 sm:w-96 sm:h-96 object-contain">
+                </div>
+                <p id="modalQrUrl" class="text-xs sm:text-sm font-mono text-slate-500 bg-slate-100 px-4 py-2 rounded-xl break-all text-center max-w-full"></p>
+            </div>
         </div>
     </div>
 
@@ -1512,7 +1545,39 @@
             })[m]);
         }
 
+        function getPageShareUrl() {
+            const url = window.location.href;
+            return (url && url.startsWith('http')) ? url : 'https://arwen0207.github.io/hk_toktokgame/';
+        }
+
+        function initQrCode() {
+            const targetUrl = getPageShareUrl();
+            const encoded = encodeURIComponent(targetUrl);
+            const bannerQr = document.getElementById('bannerQrImg');
+            const modalQr = document.getElementById('modalQrImg');
+            const modalUrl = document.getElementById('modalQrUrl');
+            if (bannerQr) bannerQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encoded}`;
+            if (modalQr) modalQr.src = `https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data=${encoded}`;
+            if (modalUrl) modalUrl.textContent = targetUrl;
+        }
+
+        function openQrModal() {
+            const modal = document.getElementById('qrModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeQrModal() {
+            const modal = document.getElementById('qrModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
         window.onload = function() {
+            initQrCode();
             loadSettings();
             loadArtworks();
             renderAll();
