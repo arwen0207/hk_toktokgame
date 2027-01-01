@@ -158,19 +158,19 @@
         @media (max-width: 600px) { .gallery-grid { grid-template-columns: 1fr; } }
 
         .art-card {
-            background: #fff; border: 1px solid #e2e8f0; border-radius: 18px;
-            padding: 14px; display: flex; flex-direction: column; gap: 10px;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 20px;
+            padding: 16px; display: flex; flex-direction: column;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
         .art-card:hover {
             transform: translateY(-2px); border-color: #c4b5fd;
-            box-shadow: 0 8px 18px rgba(76, 29, 149, 0.08);
+            box-shadow: 0 10px 20px rgba(76, 29, 149, 0.08);
         }
-        .art-card-top { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
-        .slot-tag { padding: 3px 8px; border-radius: 999px; background: #f1f5f9; font-weight: 700; color: #475569; }
+        .art-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; }
+        .slot-tag { padding: 3px 9px; border-radius: 999px; background: #f1f5f9; font-weight: 700; color: #64748b; }
         .preview-box {
-            aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
+            aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden;
             background: #0f172a; border: 1px solid #e2e8f0; position: relative; cursor: pointer;
         }
         .preview-box iframe {
@@ -182,8 +182,8 @@
             align-items: center; justify-content: center; padding: 12px; text-align: center;
             background: linear-gradient(135deg, #312e81, #0f172a); color: #fff;
         }
-        .art-title { margin: 0; font-size: 16px; font-weight: 800; color: #0f172a; }
-        .art-meta { margin: 0; font-size: 12px; color: #64748b; }
+        .art-title { margin: 12px 0 0; font-size: 17px; font-weight: 800; color: #0f172a; line-height: 1.35; }
+        .art-meta { margin: 8px 0 0; font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .empty-slot {
             border: 2px dashed #cbd5e1; border-radius: 18px; min-height: 180px;
             background: #f8fafc; color: #64748b; font-size: 13px; font-weight: 700;
@@ -642,7 +642,7 @@
                     <span class="rank-num">${idx + 1}</span>
                     <div style="min-width:0;flex:1;">
                         <p style="margin:0;font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.title)}</p>
-                        <p style="margin:2px 0 0;font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.creator)} · ♥ ${art.likes || 0}</p>
+                        <p style="margin:2px 0 0;font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.creator)}  ♥ ${art.likes || 0}</p>
                     </div>
                 </button>
             `).join('');
@@ -665,6 +665,43 @@
             }
         }
 
+        // 화면에 보이는 카드의 iframe만 srcdoc을 채워 첫 로딩을 가볍게 만듦
+        let previewObserver = null;
+        function observeLazyPreviews() {
+            if (previewObserver) {
+                previewObserver.disconnect();
+                previewObserver = null;
+            }
+            const frames = document.querySelectorAll('iframe.lazy-preview-frame[data-art-id]');
+            if (!frames.length) return;
+
+            const loadFrame = (iframe) => {
+                if (!iframe || iframe.dataset.loaded === '1') return;
+                const artId = iframe.getAttribute('data-art-id');
+                const art = state.items.find(x => x.id === artId);
+                if (!art) return;
+                const htmlCode = art.htmlContent || (art.fileData ? decodeHtmlFileData(art.fileData) : '');
+                if (htmlCode) {
+                    iframe.srcdoc = htmlCode;
+                    iframe.dataset.loaded = '1';
+                }
+            };
+
+            if ('IntersectionObserver' in window) {
+                previewObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            loadFrame(entry.target);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { rootMargin: '200px 0px' });
+                frames.forEach(frame => previewObserver.observe(frame));
+            } else {
+                frames.forEach(loadFrame);
+            }
+        }
+
         function renderGrid() {
             const filtered = getFiltered();
             document.getElementById('totalCountBadge').textContent = `총 ${filtered.length}점`;
@@ -673,20 +710,20 @@
                 const htmlCode = art.htmlContent || (art.fileData ? decodeHtmlFileData(art.fileData) : '');
                 const isHtml = art.sourceType === 'file' && htmlCode;
                 const preview = isHtml
-                    ? `<iframe srcdoc="${escapeHtml(htmlCode)}" sandbox="allow-scripts"></iframe>`
+                    ? `<iframe class="lazy-preview-frame" data-art-id="${escapeHtml(art.id)}" sandbox="allow-scripts"></iframe>`
                     : `<div class="preview-fallback"><strong style="font-size:16px;">${escapeHtml(art.title)}</strong><span style="font-size:11px;color:#cbd5e1;margin-top:6px;">클릭해서 실행</span></div>`;
                 return `
                     <article class="art-card">
                         <div class="art-card-top">
-                            <span class="slot-tag">${idx + 1}번 · ${escapeHtml(art.category)}</span>
-                            <div style="display:flex;gap:4px;">
+                            <span class="slot-tag">${idx + 1}번</span>
+                            <div style="display:flex;align-items:center;gap:4px;">
                                 <button type="button" class="icon-btn like" onclick="likeItem('${escapeHtml(art.id)}')">♥ ${art.likes || 0}</button>
-                                <button type="button" class="icon-btn del" onclick="requestAdminAction('delete', '${escapeHtml(art.id)}')" title="삭제">🗑</button>
+                                <button type="button" class="icon-btn del" onclick="requestAdminAction('delete', '${escapeHtml(art.id)}')" title="삭제" style="font-size:15px;">×</button>
                             </div>
                         </div>
                         <div class="preview-box" onclick="openViewer('${escapeHtml(art.id)}')">${preview}</div>
                         <h3 class="art-title">${escapeHtml(art.title)}</h3>
-                        <p class="art-meta">${escapeHtml(art.creator)}</p>
+                        <p class="art-meta">${escapeHtml(art.creator)}  ${escapeHtml(art.category || '공통')}  플레이 ${art.plays || 0}</p>
                     </article>
                 `;
             });
@@ -696,6 +733,7 @@
                 cards.push(`<button type="button" class="empty-slot" onclick="openUploadModal()">+ ${num}번 자리</button>`);
             }
             grid.innerHTML = cards.join('');
+            observeLazyPreviews();
         }
 
         function renderAll() {
