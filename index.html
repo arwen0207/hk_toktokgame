@@ -380,11 +380,10 @@
                 <div class="field">
                     <label>학반 / 분류</label>
                     <select id="categoryInput">
-                        <option value="5-1">5-1</option>
-                        <option value="5-2">5-2</option>
-                        <option value="5-3">5-3</option>
-                        <option value="6-1">6-1</option>
-                        <option value="공통">공통</option>
+                        <option value="선생님">선생님</option>
+                        <option value="늘봄1실">늘봄1실</option>
+                        <option value="늘봄2실">늘봄2실</option>
+                        <option value="늘봄3실">늘봄3실</option>
                     </select>
                 </div>
                 <div class="field">
@@ -423,6 +422,10 @@
                     <label>메인 배너 소개글</label>
                     <textarea id="setBannerSubtitle" rows="2" required></textarea>
                 </div>
+                <div class="field">
+                    <label>학반 / 카테고리 목록 (쉼표로 구분)</label>
+                    <input id="setCategories" type="text" placeholder="예: 선생님, 늘봄1실, 늘봄2실, 늘봄3실">
+                </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-outline" onclick="closeSettingsModal()">취소</button>
                     <button type="submit" class="btn-primary">저장하기</button>
@@ -460,7 +463,7 @@
         const ADMIN_PASSWORD = '1130';
         const STORAGE_ITEMS_KEY = 'toktok_school_items_v2';
         const STORAGE_SETTINGS_KEY = 'toktok_school_settings_v2';
-        const CATEGORIES = ['전체', '5-1', '5-2', '5-3', '6-1', '공통'];
+        const CATEGORIES = ['전체', '선생님', '늘봄1실', '늘봄2실', '늘봄3실'];
         const SLOT_COUNT = 20;
 
         const MANUAL_FIREBASE_CONFIG = {
@@ -485,7 +488,8 @@
                 brandTitle: '희경샘 톡톡게임방',
                 bannerBadge: '2026학년도 창작 전시관',
                 bannerTitle: '상상력이 플레이가 되는\n희경샘 톡톡게임방',
-                bannerSubtitle: '직접 만든 웹 게임 주소(URL)나 HTML 파일을 올려 친구들과 함께 즐겁게 플레이해 보세요!'
+                bannerSubtitle: '직접 만든 웹 게임 주소(URL)나 HTML 파일을 올려 친구들과 함께 즐겁게 플레이해 보세요!',
+                categories: null
             },
             category: '전체',
             search: '',
@@ -522,9 +526,19 @@
                     isCloudReady = true;
                     setCloudStatus('live', '실시간 연결됨');
                     if (snap.exists()) {
-                        state.settings = { ...state.settings, ...snap.data() };
+                        const data = snap.data();
+                        state.settings = {
+                            ...state.settings,
+                            ...data,
+                            // 기존 Firestore 필드명(schoolName, badge, heroTitle, heroDesc) 호환 매핑
+                            brandTitle: data.brandTitle || data.schoolName || state.settings.brandTitle,
+                            bannerBadge: data.bannerBadge || data.badge || state.settings.bannerBadge,
+                            bannerTitle: data.bannerTitle || data.heroTitle || state.settings.bannerTitle,
+                            bannerSubtitle: data.bannerSubtitle || data.heroDesc || state.settings.bannerSubtitle,
+                            categories: Array.isArray(data.categories) && data.categories.length > 0 ? data.categories : state.settings.categories
+                        };
                         saveData();
-                        applySettings();
+                        renderAll();
                     }
                 }, (err) => {
                     console.warn('설정 동기화 오류:', err);
@@ -582,6 +596,60 @@
             } catch (e) {}
         }
 
+        function decodeHtmlFileData(fileData) {
+            if (!fileData || typeof fileData !== 'string') return '';
+            const parts = fileData.split(',');
+            if (parts.length < 2) return '';
+            try {
+                if (parts[0].includes('base64')) {
+                    const binary = atob(parts[1]);
+                    const bytes = new Uint8Array(binary.length);
+                    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                    return new TextDecoder('utf-8').decode(bytes);
+                }
+                return decodeURIComponent(parts[1]);
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function getFiltered() {
+            const q = (state.search || '').trim().toLowerCase();
+            return state.items.filter(item => {
+                if (state.category !== '전체' && item.category !== state.category) return false;
+                if (q) {
+                    const hay = `${item.title || ''} ${item.creator || ''} ${item.desc || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderPopular() {
+            const wrap = document.getElementById('popularList');
+            const section = document.getElementById('popularSection');
+            if (!wrap || !section) return;
+            if (state.category !== '전체') {
+                section.classList.add('hidden');
+                return;
+            }
+            section.classList.remove('hidden');
+            const top = [...state.items].sort((a, b) => (b.likes || 0) - (a.likes || 0)).slice(0, 5);
+            if (top.length === 0) {
+                wrap.innerHTML = '<p style="font-size:13px;color:#94a3b8;margin:0;">등록된 게시물이 없습니다.</p>';
+                return;
+            }
+            wrap.innerHTML = top.map((art, idx) => `
+                <button type="button" class="top5-item" onclick="openViewer('${escapeHtml(art.id)}')">
+                    <span class="rank-num">${idx + 1}</span>
+                    <div style="min-width:0;flex:1;">
+                        <div style="font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.title)}</div>
+                        <div style="font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.creator)}  ♥ ${art.likes || 0}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
         function escapeHtml(str) {
             return String(str || '').replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -600,68 +668,26 @@
             document.getElementById('bannerBadge').textContent = state.settings.bannerBadge;
             document.getElementById('bannerTitle').textContent = state.settings.bannerTitle;
             document.getElementById('bannerSubtitle').textContent = state.settings.bannerSubtitle;
+            const subEl = document.querySelector('.brand-sub');
+            if (subEl && state.settings.subTitle) subEl.textContent = state.settings.subTitle;
+        }
+
+        function getActiveCategories() {
+            if (Array.isArray(state.settings.categories) && state.settings.categories.length > 0) {
+                return ['전체', ...state.settings.categories.filter(c => c && c !== '전체')];
+            }
+            return CATEGORIES;
         }
 
         function renderTabs() {
-            document.getElementById('categoryTabs').innerHTML = CATEGORIES.map(cat =>
+            const cats = getActiveCategories();
+            document.getElementById('categoryTabs').innerHTML = cats.map(cat =>
                 `<button type="button" class="tab-btn ${state.category === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>`
             ).join('');
-        }
-
-        function getFiltered() {
-            const q = state.search.trim().toLowerCase();
-            return state.items.filter(item => {
-                if (state.category !== '전체' && item.category !== state.category) return false;
-                if (q && !(item.title + ' ' + item.creator + ' ' + (item.desc || '')).toLowerCase().includes(q)) return false;
-                return true;
-            });
-        }
-
-        function renderPopular() {
-            const sec = document.getElementById('popularSection');
-            const listEl = document.getElementById('popularList');
-            if (!sec || !listEl) return;
-
-            if (state.category !== '전체') {
-                sec.classList.add('hidden');
-                return;
-            }
-            sec.classList.remove('hidden');
-
-            const top = [...state.items]
-                .sort((a, b) => (b.likes || 0) - (a.likes || 0))
-                .slice(0, 5);
-
-            if (top.length === 0) {
-                listEl.innerHTML = '<p style="font-size:13px;color:#64748b;margin:0;">아직 등록된 작품이 없습니다. 작품을 등록하면 이곳에 인기 순위가 표시됩니다.</p>';
-                return;
-            }
-
-            listEl.innerHTML = top.map((art, idx) => `
-                <button type="button" class="top5-item" onclick="openViewer('${escapeHtml(art.id)}')">
-                    <span class="rank-num">${idx + 1}</span>
-                    <div style="min-width:0;flex:1;">
-                        <p style="margin:0;font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.title)}</p>
-                        <p style="margin:2px 0 0;font-size:11px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(art.creator)}  ♥ ${art.likes || 0}</p>
-                    </div>
-                </button>
-            `).join('');
-        }
-
-        function decodeHtmlFileData(fileData) {
-            if (!fileData || typeof fileData !== 'string') return '';
-            const parts = fileData.split(',');
-            if (parts.length < 2) return '';
-            try {
-                if (parts[0].includes('base64')) {
-                    const binary = atob(parts[1]);
-                    const bytes = new Uint8Array(binary.length);
-                    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-                    return new TextDecoder('utf-8').decode(bytes);
-                }
-                return decodeURIComponent(parts[1]);
-            } catch (e) {
-                return '';
+            const catSelect = document.getElementById('categoryInput');
+            if (catSelect) {
+                const selectable = cats.filter(c => c !== '전체');
+                catSelect.innerHTML = selectable.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
             }
         }
 
@@ -853,6 +879,10 @@
             document.getElementById('setBannerBadge').value = state.settings.bannerBadge;
             document.getElementById('setBannerTitle').value = state.settings.bannerTitle;
             document.getElementById('setBannerSubtitle').value = state.settings.bannerSubtitle;
+            const currentCats = Array.isArray(state.settings.categories) && state.settings.categories.length > 0
+                ? state.settings.categories
+                : CATEGORIES.filter(c => c !== '전체');
+            document.getElementById('setCategories').value = currentCats.join(', ');
             document.getElementById('settingsModal').classList.remove('hidden');
         }
         function closeSettingsModal() { document.getElementById('settingsModal').classList.add('hidden'); }
@@ -862,6 +892,11 @@
             state.settings.bannerBadge = document.getElementById('setBannerBadge').value.trim();
             state.settings.bannerTitle = document.getElementById('setBannerTitle').value;
             state.settings.bannerSubtitle = document.getElementById('setBannerSubtitle').value.trim();
+            const rawCats = document.getElementById('setCategories').value;
+            const parsedCats = rawCats.split(',').map(s => s.trim()).filter(Boolean);
+            if (parsedCats.length > 0) {
+                state.settings.categories = parsedCats;
+            }
             saveData();
             closeSettingsModal();
             renderAll();
@@ -883,11 +918,12 @@
             body.innerHTML = '';
             const iframe = document.createElement('iframe');
             iframe.style.cssText = 'width:100%;height:100%;border:0;background:#fff;';
-            if (art.sourceType === 'file' && art.htmlContent) {
+            const htmlCode = art.htmlContent || (art.fileData ? decodeHtmlFileData(art.fileData) : '');
+            if (art.sourceType === 'file' && htmlCode) {
                 iframe.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-same-origin');
-                iframe.srcdoc = art.htmlContent;
+                iframe.srcdoc = htmlCode;
             } else {
-                iframe.src = art.url;
+                iframe.src = art.url || '';
             }
             body.appendChild(iframe);
             document.getElementById('viewerModal').classList.remove('hidden');
